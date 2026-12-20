@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/ng-lockup.png" alt="Night Garage" width="320">
+<img src="assets/og-night-garage-grid-blue.jpg" alt="Night Garage, LED valve lights, Chattogram" width="100%">
 
 ### The detail your bike was missing.
 
