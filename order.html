@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Order received · Night Garage</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e1117">
+<link rel="icon" type="image/png" href="assets/ng-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=39">
+<style>
+.top{position:relative;border-bottom:1px solid var(--line)}
+main{max-width:1040px;margin:0 auto;padding:40px var(--pad) 64px;display:grid;gap:40px}
+.head h1{font:400 clamp(40px,9vw,68px)/1.02 var(--disp);letter-spacing:-.02em}
+.head h1 em{font-style:italic;color:var(--led)}
+.head .warm{margin-top:14px;font-size:17px;color:var(--t1)}
+.head p{margin-top:12px;color:var(--t2);max-width:38ch}
+.head .code{display:inline-block;margin-top:16px;padding:6px 14px;border:1px solid var(--line2);border-radius:999px;font:500 14px var(--mono)}
+.tl{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0}
+.tl li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:14px;padding-bottom:22px;color:var(--t3)}
+.tl li::before{content:"";width:12px;height:12px;margin:5px 6px 0;border-radius:50%;border:1.5px solid var(--line2);box-sizing:border-box}
+.tl li:not(:last-child)::after{content:"";position:absolute;left:11px;top:22px;bottom:2px;width:1px;background:var(--line2)}
+.tl li.done{color:var(--t1)}
+.tl li.done::before{background:var(--ok);border-color:var(--ok)}
+.tl li.next{color:var(--t1)}
+.tl li.next::before{border-color:var(--t1)}
+.tl b{display:block;font-weight:500}
+.tl small{display:block;font-size:14px;color:var(--t2)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media (max-width:899px){main{gap:56px;padding-top:32px}.btns{display:grid}.btns .btn{width:100%}}
+.btns .btn[aria-busy=true]{opacity:.6;pointer-events:none}
+.empty{text-align:center;padding:80px 0}
+.empty p{color:var(--t2);margin:14px auto 24px;max-width:36ch}
+@media (min-width:900px){main{grid-template-columns:1fr 420px;align-items:start;padding-top:72px;gap:72px}}
+</style>
+</head>
+<body class="flow">
+<header class="top"><a class="logo" href="index.html" aria-label="Night Garage home"><img src="assets/ng-lockup.png" alt="Night Garage" width="1015" height="129"></a></header>
+<main id="m"></main>
+<script src="receipt.js?v=11"></script>
+<script>
+(() => {
+const m = document.getElementById('m'), t = new URLSearchParams(location.search).get('t') || '';
+let o = null; try { o = /^[\w-]{20,}$/.test(t) && JSON.parse(localStorage.getItem('ng_order_' + t) || 'null'); } catch (e) {}   // prototype: the real site reads GET /api/order/<token>
+if (!o) { m.innerHTML = `<div class="empty" style="grid-column:1/-1"><h1 class="disp" style="font-size:clamp(40px,8vw,64px)">Order not found</h1><p>This link doesn't match an order. If you just ordered, open the full link again.</p><a class="btn btn-pri" href="index.html">Back to Night Garage</a></div>`; return; }
+o.code = /^NG-\d{1,8}$/.test(o.code) ? o.code : 'NG-?';             // the record is outside data once it comes from an API: never inject it raw
+const items = o.items || { [o.c]: o.p };                 // older records stored one colour
+const tt = NG.totals(items, o.del), first = Object.keys(tt.items)[0] || 'blue';
+document.documentElement.style.setProperty('--led', NG.COLORS[first][1]);
+const steps = [['Order received', 'We have your order.'], ['We call to confirm', 'Before we send anything. <span class="confirm">confirm call time</span>'], ['On the way', 'By Steadfast. Usually the next day in Chattogram city, 1–4 days elsewhere.'], ['Delivered', `Pay ${NG.money(tt.total)} in cash when it arrives.`]];
+const at = ['Received', 'Confirmed', 'Shipped', 'Delivered'].indexOf(o.status);
+m.innerHTML = `
+  <section class="head">
+    <h1>Thank you.<br>Detail <em>upgraded.</em></h1>
+    <p class="warm">We call you before anything ships.</p>
+    <span class="code">${o.code}</span>
+    <ol class="tl">${steps.map(([b, s], i) => `<li class="${i <= at ? 'done' : i === at + 1 ? 'next' : ''}"><div><b>${b}</b><small>${s}</small></div></li>`).join('')}</ol>
+    <div class="btns"><button class="btn btn-pri" id="dl" type="button">Download receipt</button><a class="btn btn-gh" href="index.html">Back to Night Garage</a></div>
+  </section>
+  <section id="prn" aria-label="Receipt"></section>`;
+const rec = { items, del: o.del, code: o.code, at: o.at };
+NG.printer(document.getElementById('prn'), rec, { stages: [['Processing your order', 700], ['Printing your receipt', 1750], ['Order received']], instant: !!o.printed })
+  .then(() => { o.printed = true; try { localStorage.setItem('ng_order_' + t, JSON.stringify(o)); } catch (e) {} });
+const dl = document.getElementById('dl');
+dl.onclick = async () => { if (dl.getAttribute('aria-busy')) return; dl.setAttribute('aria-busy', 'true'); try { await NG.png(rec, `night-garage-${o.code}.png`); } finally { dl.removeAttribute('aria-busy'); } };
+})();
+</script>
+</body>
+</html>

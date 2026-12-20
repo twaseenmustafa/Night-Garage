@@ -1,0 +1,19 @@
+# notes on a reference brand: kept local, never published
+FORGE-STUDY.md
+# earlier renders no page uses (kept on disk, not in the repo)
+assets/c_*.webp
+assets/hero_on.webp
+assets/lineup_cut.webp
+assets/lineup_off.webp
+assets/lineup_on_cut.webp
+assets/logo-*.png
+assets/ng-word.png
+assets/p_blue_s.webp
+media/d*.webp
+media/wheel.webp
+# local tooling
+.claude/
+.env*
+*.log
+.DS_Store
+Thumbs.db

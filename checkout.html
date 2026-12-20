@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Checkout · Night Garage</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1117">
+<link rel="icon" type="image/png" href="assets/ng-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=39">
+<style>
+body{font-family:var(--body),'Noto Sans Bengali',sans-serif}
+.top{position:sticky;background:rgba(14,17,23,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+main{max-width:560px;margin:0 auto;padding:0 var(--pad) calc(var(--bar) + 120px)}
+/* progress: 7 segments + a written label, always visible */
+.steps{position:sticky;top:var(--hdr);z-index:20;height:62px;margin:0 calc(var(--pad) * -1) 8px;padding:14px var(--pad) 0;background:#0d1016}
+.steps ol{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;padding:0}
+.steps li{height:4px;border-radius:4px;background:var(--line2);transition:background-color .3s}
+.steps li.done{background:var(--t2)}
+.steps li.now{background:var(--t1)}
+.steps p{margin-top:10px;font:400 12px/16px var(--mono);color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps p b{font-weight:500;color:var(--t1)}
+.sum{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;margin-bottom:22px;border:1px solid var(--line);border-radius:14px;background:var(--k1);font-size:14px;color:var(--t2)}
+.sum img{width:40px;height:40px;border-radius:8px;object-fit:cover;object-position:50% 40%;background:#0b0b0d}
+.sum div{flex:1;min-width:0}
+.sum b{display:block;font-weight:500;color:var(--t1);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum .tt{font-size:17px;color:var(--t1);font-variant-numeric:tabular-nums}
+.s1 .sum{display:none}
+.step{animation:stepIn .35s var(--ease) both}
+.step.back-in{animation-name:stepBack}
+@keyframes stepIn{from{opacity:0;transform:translateX(20px)}}
+@keyframes stepBack{from{opacity:0;transform:translateX(-20px)}}
+.step h1:focus{outline:none}
+.step h1{font-family:var(--disp);font-weight:400;letter-spacing:-.02em;font-size:clamp(34px,8.6vw,48px);line-height:1.04;margin:0 0 10px}
+.step .help{color:var(--t2);margin-bottom:22px;max-width:42ch}
+.lbl{display:block;font-weight:500;font-size:15px;margin:0 0 10px}
+.inp{width:100%;min-height:60px;padding:16px 18px;border-radius:14px;border:1px solid var(--line2);background:var(--k2);font-size:19px;transition:border-color .2s}
+textarea.inp{min-height:120px;resize:vertical;line-height:1.4}
+.inp:focus{border-color:var(--t1);outline:none}
+.inp::placeholder{color:#5d5c58}
+.err{display:none;margin-top:10px;color:var(--err);font-size:15px}
+.bad .inp{border-color:var(--err)}
+.bad .err{display:block}
+.tiers{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px;font:400 12px var(--mono);color:var(--t2)}
+.tiers span{padding:5px 10px;border:1px solid var(--line);border-radius:999px}
+/* step 1: one row per colour with a stepper */
+.rows{display:grid;gap:8px}
+.opt{position:relative;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.rows .opt span{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:0 18px;border:1px solid var(--line2);border-radius:14px;transition:border-color .18s,background-color .18s}
+.rows .opt b{font-weight:500}
+.rows .opt small{display:block;font:400 12px var(--mono);color:var(--t2)}
+.rows .opt em{font-style:normal;font-size:18px;font-variant-numeric:tabular-nums}
+.opt input:checked+span{border-color:var(--t1);background:rgba(255,255,255,.06)}
+.opt input:focus-visible+span{outline:2px solid var(--t1);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:none;cursor:pointer;font-size:14px}
+.chips button:hover{border-color:var(--t1)}
+.hp{position:absolute;left:-9999px}
+#prn{margin-top:4px}
+.step[data-s="7"] h1{font-size:clamp(32px,8vw,44px);margin-bottom:4px}
+.step[data-s="7"] .help{margin-bottom:12px;font-size:14px}
+/* bottom bar: Back + Continue side by side */
+.act{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));background:rgba(14,17,23,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.act .in{display:grid;grid-template-columns:auto 1fr;gap:10px;max-width:560px;margin:0 auto}
+.act .btn{min-height:56px;font-size:16px}
+.act #prev{padding:0 20px}
+.act .btn[aria-busy=true],.act .btn:disabled{opacity:.6;pointer-events:none}
+.act p{max-width:560px;margin:8px auto 0;text-align:center;font-size:13px;color:var(--t2)}
+/* the light: dot matrix; the real photo shows through a liquid lens under the cursor / finger */
+.art{position:relative;display:none;overflow:hidden;background:#050506}
+.art canvas{display:block;width:100%;height:100%}
+.art .cap{position:absolute;left:16px;bottom:12px;pointer-events:none}
+.art .empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:400 12px var(--mono);color:var(--t3);pointer-events:none}
+.art .empty[hidden]{display:none}
+.art .hint{position:absolute;right:16px;bottom:12px;margin:0;pointer-events:none;font:400 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t3);transition:opacity .5s}
+.art .hint.used{opacity:0}
+@media (hover:none){.art .hint{display:none}}
+.s1 .art{display:block;position:sticky;top:calc(var(--hdr) + 62px);z-index:15;height:clamp(140px,22svh,200px);margin:0 0 14px;border:1px solid var(--line);border-radius:16px}
+@media (max-width:1149px){.prn-out{margin-left:8px;margin-right:8px}.paper{padding:20px 18px 22px}}   /* the form column is narrow from 900 to 1150 too */
+@media (max-width:899px){
+  .s7 .step[data-s="7"] h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .s7 .step[data-s="7"] .help,.s7 #trust{display:none}
+  .s7 .sum,.s7 .r-bars,.s7 .r-dl,.s7 .r-tag,.s7 .r-pay,.s7 .r-thx,.s7 .r-end{display:none}
+  .s7 .prn-out{margin-left:6px;margin-right:6px}.s7 .paper{padding:18px 16px 20px}.s7 .paper hr{margin:6px 0}.s7 .r-logo{height:22px}
+  .s7 .prn-body{height:54px;padding:7px 12px}.s7 .prn-screen{height:28px}.s7 .prn-slot{bottom:8px;height:6px}.s7 .prn-out{margin-top:-10px}
+  .s1 .tiers{display:none}
+  #artSlot{display:contents}   /* lets the panel stick across the whole step, not just its own wrapper */
+  .s1 .art{background:#050506}
+  .s1 .step .help{margin-bottom:14px}
+  .art .cap{top:8px;bottom:auto;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:900px){
+  main{margin-left:max(var(--pad),calc(25vw - 280px));margin-right:auto;max-width:min(560px,calc(50vw - var(--pad) * 2))}
+  .art,.s1 .art{display:block;position:fixed;top:var(--hdr);right:0;bottom:0;width:50vw;height:auto;margin:0;border:0;border-left:1px solid var(--line);border-radius:0}
+  .art .cap{right:50%}
+  .act{right:50vw}
+  .act .in,.act p{margin-left:max(0px,calc(25vw - 280px - var(--pad)));margin-right:auto}
+}
+</style>
+</head>
+<body class="s1 flow">
+<header class="top">
+  <a class="logo" href="index.html" aria-label="Night Garage home"><img src="assets/ng-lockup.png" alt="Night Garage" width="1015" height="129"></a>
+</header>
+
+<main>
+  <div class="steps"><ol aria-hidden="true" id="segs"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol><p id="stepLbl" aria-live="polite"></p></div>
+
+  <aside class="art" id="art" aria-label="Product view"><canvas id="dots"></canvas><p class="cap" id="artCap">Blue · valve light</p><p class="empty" id="artEmpty" hidden>Your lights show up here</p><p class="hint" id="artHint" aria-hidden="true">Hover to see the light · shown lit</p></aside>
+
+  <div class="sum" aria-live="polite"><img id="sImg" src="assets/p_blue.webp" alt=""><div><b id="sName">Blue × 1</b><span id="sSub">Delivery added at step 4</span></div><span class="tt" id="sTot">৳299</span></div>
+
+  <form id="f" novalidate autocomplete="on" onsubmit="event.preventDefault()">
+    <section class="step" data-s="1" aria-labelledby="h1">
+      <h1 id="h1">Choose your lights</h1>
+      <p class="help">Mix any colours. One pair is two lights, one for each wheel.</p>
+      <p class="tiers" aria-label="Prices"><span>1 pair ৳299</span><span>2 pairs ৳549</span><span>3 pairs ৳799</span></p>
+      <div id="artSlot"></div>
+      <div class="qrows" id="qrows"></div>
+      <div class="tally" aria-live="polite"><span id="tN">No pairs yet</span><span><b id="tSub">৳0</b><small id="tSave"></small></span></div>
+      <p class="err" id="q-e" role="alert">Add at least one pair to continue. Tap + next to a colour.</p>
+    </section>
+
+    <section class="step" data-s="2" aria-labelledby="h2" hidden>
+      <h1 id="h2">What's your name?</h1>
+      <p class="help">So the delivery person knows who to ask for.</p>
+      <div data-v="name"><label class="lbl" for="name">Your name</label><input class="inp" id="name" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60" placeholder="e.g. Rahim Uddin"><p class="err" id="name-e">Please write your name.</p></div>
+    </section>
+
+    <section class="step" data-s="3" aria-labelledby="h3" hidden>
+      <h1 id="h3">Your phone number</h1>
+      <p class="help">We call once to confirm your order.</p>
+      <div data-v="phone"><label class="lbl" for="phone">Phone number · 11 digits, starts with 01</label><input class="inp" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="next" maxlength="17" placeholder="01XXXXXXXXX"><p class="err" id="phone-e">This should be 11 digits and start with 01, like 01712345678.</p></div>
+    </section>
+
+    <section class="step" data-s="4" aria-labelledby="h4" hidden>
+      <h1 id="h4">Where should we deliver?</h1>
+      <p class="help">Delivery is paid with your order, in cash.</p>
+      <div class="rows" role="radiogroup" aria-labelledby="h4">
+        <label class="opt"><input type="radio" name="d" value="70"><span><div><b>Inside Chattogram city</b><small>Usually the next day</small></div><em>৳70</em></span></label>
+        <label class="opt"><input type="radio" name="d" value="130"><span><div><b>Outside Chattogram</b><small>Usually 1–4 days, by distance</small></div><em>৳130</em></span></label>
+      </div>
+      <p class="err" id="d-e" role="alert" style="margin-top:12px">Please choose one.</p>
+      <p class="help" style="margin-top:14px;font-size:13px">Times are Steadfast's own estimates, counted from when we send it after your confirmation call.</p>
+    </section>
+
+    <section class="step" data-s="5" aria-labelledby="h5" hidden>
+      <h1 id="h5">Your full address</h1>
+      <p class="help">Add a landmark if it helps the courier find you.</p>
+      <div data-v="addr"><label class="lbl" for="addr">House, road, area and thana</label><textarea class="inp" id="addr" name="addr" autocomplete="street-address" maxlength="300" placeholder="House 12, Road 3, Nasirabad, Panchlaish, Chattogram"></textarea><p class="err" id="addr-e">Please add your house, road and area so the parcel finds you.</p></div>
+    </section>
+
+    <section class="step" data-s="6" aria-labelledby="h6" hidden>
+      <h1 id="h6">Anything for the courier?</h1>
+      <p class="help">Optional. You can skip this.</p>
+      <label class="lbl" for="note">Note for the courier</label><input class="inp" id="note" name="note" enterkeyhint="next" maxlength="120" placeholder="e.g. Call before coming">
+      <div class="chips"><button type="button">Call before coming</button><button type="button">After 5 pm</button><button type="button">Leave with the guard</button></div>
+    </section>
+
+    <section class="step" data-s="7" aria-labelledby="h7" hidden>
+      <h1 id="h7">Check your order</h1>
+      <p class="help">Nothing to pay now. Tap Change to fix anything.</p>
+      <div id="prn"></div>
+      <input class="hp" id="company" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+  </form>
+</main>
+
+<div class="act" id="act"><div class="in">
+  <button class="btn btn-gh" type="button" id="prev">Back</button>
+  <button class="btn btn-pri" form="f" type="submit" id="go">Continue</button>
+</div><p id="trust">Cash on delivery · 7-day replacement</p></div>
+
+<script src="receipt.js?v=11"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const { COLORS, KEYS, MAX, totals, money, pairs, printer } = NG, N = 7;
+const LABELS = ['Lights', 'Name', 'Phone', 'Delivery', 'Address', 'Note', 'Check'];
+const q = new URLSearchParams(location.search);
+let saved = {}; try { saved = JSON.parse(sessionStorage.getItem('ng_co') || '{}'); } catch (e) {}
+const S = Object.assign({ name: '', phone: '', d: '', addr: '', note: '', step: 1, q: {} }, saved);
+if (!saved.q && COLORS[saved.c]) S.q = { [saved.c]: +saved.p || 1 };           // old {c, p} session
+const mix = NG.dec(q.get('m'));
+if (Object.keys(mix).length) { S.q = mix; S.last = Object.keys(mix)[0]; S.step = 1; }                                   // fresh from the landing page
+else if (COLORS[q.get('c')]) { S.q = { [q.get('c')]: Math.min(3, Math.max(1, +q.get('p') || 1)) }; S.last = q.get('c'); S.step = 1; }   // older ?c=&p= links
+S.q = NG.clean(S.q); delete S.c; delete S.p;
+q.delete('m'); q.delete('c'); q.delete('p');                                                     // the cart lives in the session from here; utm/fbclid stay
+history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+const save = () => { try { sessionStorage.setItem('ng_co', JSON.stringify(S)); } catch (e) {} };
+const T = () => totals(S.q, S.d);
+
+// step 1 rows
+$('#qrows').innerHTML = NG.rowsHTML();
+$('#qrows').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const k = b.closest('.qrow').dataset.k;
+  S.q[k] = Math.min(MAX, Math.max(0, (S.q[k] || 0) + +b.dataset.d)); if (!S.q[k]) delete S.q[k];
+  if (+b.dataset.d > 0) S.last = k;
+  $('#q-e').style.display = ''; update(); save();
+});
+if (S.d) $(`[name=d][value="${S.d}"]`).checked = true;
+['name', 'phone', 'addr', 'note'].forEach(id => $('#' + id).value = S[id]);
+
+const bn = v => v.replace(/[০-৯]/g, d => d.charCodeAt(0) - 0x09E6);                   // Bangla digits → ASCII
+const digits = v => bn(v).replace(/\D/g, '').replace(/^(?:00)?880/, '0');
+const rules = {
+  1: () => T().n > 0 || 'q',
+  2: () => S.name.trim().length >= 2 || 'name',
+  3: () => /^01[3-9]\d{8}$/.test(digits(S.phone)) || 'phone',
+  4: () => !!S.d || 'd',
+  5: () => S.addr.trim().length >= 10 || 'addr'
+};
+
+let cur = 0, ret = false;   // ret: came from the receipt's Change, so Continue goes straight back
+function update() {
+  const t = T(), ks = Object.keys(t.items);
+  $$('.qrow').forEach(r => { const n = t.items[r.dataset.k] || 0; r.classList.toggle('on', n > 0); r.querySelector('output').textContent = n;
+    r.querySelector('[data-d="-1"]').disabled = !n; r.querySelector('[data-d="1"]').disabled = n >= MAX; });
+  $('#tN').textContent = t.n ? pairs(t.n) + ' · ' + (t.n * 2) + ' lights' : 'No pairs yet';
+  $('#tSub').textContent = money(t.sub); $('#tSave').textContent = t.save ? 'You save ' + money(t.save) : '';
+  const first = ks[0] || 'blue';
+  $('#sImg').src = `assets/p_${first === 'multi' ? 'blue' : first}.webp`;
+  $('#sName').textContent = ks.map(k => `${COLORS[k][0]} × ${t.items[k]}`).join(' · ') || 'No lights yet';
+  $('#sSub').textContent = (t.n ? pairs(t.n) : '') + (t.del ? ` · incl. ${money(t.del)} delivery` : ' · delivery added at step 4');
+  $('#sTot').textContent = money(t.total);
+  const k = S.last && t.items[S.last] ? S.last : first;
+  document.documentElement.style.setProperty('--led', COLORS[k][1]);
+  art.set(t.items);
+  if (cur) label();
+}
+function label() {
+  const t = T();
+  $('#go').textContent = cur === N ? `Confirm order · ${money(t.total)}` : cur === 1 && !t.n ? 'Add a pair to continue' : ret ? 'Save and review' : cur === 6 && !S.note.trim() ? 'Skip' : 'Continue';
+}
+function show(n, push, backwards) {
+  n = Math.min(N, Math.max(1, n));
+  for (let s = 1; s < n; s++) if (rules[s] && rules[s]() !== true) { n = s; break; }   // never land past an unfinished step
+  $$('.step').forEach(s => { const on = +s.dataset.s === n; s.hidden = !on; s.classList.toggle('back-in', on && !!backwards); });
+  cur = S.step = n; save();
+  document.body.classList.toggle('s1', n === 1); document.body.classList.toggle('s7', n === N);
+  $$('#segs li').forEach((li, i) => { li.className = i < n - 1 ? 'done' : i === n - 1 ? 'now' : ''; });
+  $('#stepLbl').innerHTML = `Step ${n} of ${N} · <b>${LABELS[n - 1]}</b>`;
+  $('#prev').textContent = n === 1 ? 'Back to site' : 'Back';
+  if (n === N) { ret = false; receipt(); }
+  $('#trust').textContent = n === N ? 'Pay cash when it arrives · 7-day replacement' : 'Cash on delivery · 7-day replacement';
+  label();
+  if (push) history.pushState({ s: n }, '', '#' + n);
+  scrollTo(0, 0);
+  const st = $(`.step[data-s="${n}"]`), f = n === 1 ? st.querySelector('h1') : st.querySelector('.inp') || st.querySelector('h1');
+  if (f.tagName === 'H1') f.tabIndex = -1;
+  requestAnimationFrame(() => f.focus({ preventScroll: true }));
+  art.resize();
+}
+
+let printed = '';
+function receipt() {
+  const key = JSON.stringify([S.q, S.d, S.name, S.phone, S.addr, S.note]);
+  printer($('#prn'), { items: S.q, del: S.d, who: { name: S.name.trim(), phone: digits(S.phone), addr: S.addr.trim(), note: S.note.trim() } },
+    { stages: [['Reading your order', 450], ['Printing your slip', 1750], ['Check it, then confirm below']], instant: printed === key });
+  printed = key;
+}
+$('#prn').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { ret = true; show(+b.dataset.go, true); } });
+
+$('#f').addEventListener('input', e => {
+  const t = e.target;
+  if (t.name === 'd') { S.d = t.value; $('#d-e').style.display = 'none'; }
+  else if (t.id in S) S[t.id] = t.value;
+  if (t.closest('.bad')) t.closest('.bad').classList.remove('bad');
+  update(); save();
+});
+$$('.chips button').forEach(b => b.onclick = () => { const n = $('#note'); n.value = n.value.trim() ? n.value.trim() + '. ' + b.textContent : b.textContent; n.dispatchEvent(new Event('input', { bubbles: true })); });
+$('#prev').addEventListener('click', () => { if (cur === 1) location.href = 'index.html'; else if (history.state && history.state.s > 1) history.back(); else show(cur - 1, false, true); });
+addEventListener('popstate', e => { if (!busy) show(e.state?.s || 1, false, true); });
+
+let busy = false; const orderId = crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');   // randomUUID needs https
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault(); if (busy) return;
+  const r = rules[cur] && rules[cur]();
+  if (r && r !== true) {
+    if (r === 'q') { $('#q-e').style.display = 'block'; $('.qrow [data-d="1"]').focus(); return; }
+    if (r === 'd') { $('#d-e').style.display = 'block'; $('[name=d]').focus(); return; }
+    const box = $(`[data-v=${r}]`); box.classList.add('bad'); $('#' + r).setAttribute('aria-describedby', r + '-e'); $('#' + r).focus(); return;
+  }
+  if (cur === 3) { S.phone = digits(S.phone); $('#phone').value = S.phone; save(); }
+  if (cur < N) return show(ret ? N : cur + 1, true);
+  for (const s of [1, 2, 3, 4, 5]) if (rules[s]() !== true) return show(s, true);   // a refresh could have skipped a step
+  if ($('#company').value) return;                                                    // honeypot
+  busy = true; $('#go').setAttribute('aria-busy', 'true'); $('#go').textContent = 'Placing your order…'; $('#prev').disabled = true;
+  await new Promise(r => setTimeout(r, 900));                                          // prototype: stands in for POST /api/orders {orderId, …}
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  const token = btoa(String.fromCharCode(...b)).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' }[c]));
+  const t = T();
+  // the order page only gets items, totals and status: never name, phone or address
+  localStorage.setItem('ng_order_' + token, JSON.stringify({ id: orderId, code: 'NG-' + (1042 + (b[0] * 7 + b[1]) % 9000), items: t.items, sub: t.sub, del: t.del, at: Date.now(), status: 'Received', printed: false }));
+  try { sessionStorage.removeItem('ng_co'); } catch (e) {}
+  location.replace('order.html?t=' + token);
+});
+
+// keep the action bar above the phone keyboard (iOS ignores interactive-widget)
+const vv = window.visualViewport;
+if (vv) { const fit = () => { $('#act').style.transform = `translateY(${-Math.max(0, innerHeight - vv.height - vv.offsetTop)}px)`; }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+
+/* the light panel: your chosen lights stand on a small floor, drawn as the dot matrix. Each colour you add slides in
+   from the side on springs, leans against the push and wobbles upright like a bottle set down; one more pair of a colour
+   already there makes it hop. The springs run only while something moves; then the panel rests (multi still cycles). */
+const art = (() => {
+  const box = $('#art'), cv = $('#dots'), g = cv.getContext('2d'), wide = matchMedia('(min-width:900px)'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mk = () => document.createElement('canvas'), scn = mk(), sg = scn.getContext('2d'), o = mk(), og = o.getContext('2d', { willReadFrequently: true }), lc = mk(), lg = lc.getContext('2d');
+  // phones: the panel sits above the colour rows and sticks under the header (round 4)
+  const place = () => wide.matches ? $('main').insertBefore(box, $('.sum')) : $('#artSlot').append(box);
+  place();
+  const CYC = ['blue', 'red', 'green', 'yellow'], imgs = {};
+  CYC.forEach(k => { imgs[k] = new Image(); imgs[k].onload = () => { need = true; kick(); }; imgs[k].src = `assets/p_${k}_cut.webp`; });
+  // a bright dot takes the LED colour nearest in hue, so mixed stacks keep each light's own colour
+  const hue = (r, g, b) => { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); if (!d) return 0; const h = mx === r ? (g - b) / d : mx === g ? 2 + (b - r) / d : 4 + (r - g) / d; return (h * 60 + 360) % 360; };
+  const LEDS = CYC.map(k => { const c = COLORS[k][1], n = parseInt(c.slice(1), 16); return [hue(n >> 16, n >> 8 & 255, n & 255), c]; });
+  const ledOf = (r, g, b) => { const h = hue(r, g, b); let best = LEDS[0], bd = 999; for (const l of LEDS) { const d = Math.min(Math.abs(h - l[0]), 360 - Math.abs(h - l[0])); if (d < bd) { bd = d; best = l; } } return best[1]; };
+  const items = new Map(); let order = [], W = 0, H = 0, iw = 0, ih = 0, base = 0, raf = 0, last = 0, need = true, mi = 0, mxT = 0;
+  const slot = i => { const d = Math.ceil(i / 2), side = i % 2 ? 1 : -1; return { x: side * d * 1.05, s: 1 - d * .13, d }; };   // first pick in front, then right, left, ...
+  // round 8: more than one pair of a colour = more lights of it, each a step further back and a little to the right (up to 4 shown;
+  // the caption keeps the true count). Groups are laid out left to right by their real width, so a colour never covers another,
+  // and the whole row shrinks to fit when it gets wide.
+  let KF = 1; const CP = .6, MAXN = 4, cpS = j => 1 - .13 * (j + 1);
+  function layout() {
+    const g = order.map((k, i) => { const it = items.get(k), sl = slot(i), m = Math.min(it.n, MAXN); return { it, i, s: sl.s, d: sl.d, w: sl.s * (1 + (m - 1) * CP) }; });
+    const seq = [...g.filter(o => o.i && !(o.i % 2)).sort((a, b) => b.i - a.i), ...g.filter(o => !o.i), ...g.filter(o => o.i % 2)];
+    let x = 0; seq.forEach(o => { o.l = x; x += o.w + .1; }); const tot = x - .1, kf = Math.min(1, W ? (W * .94 / iw) / tot : 1); KF = kf;
+    seq.forEach(o => { o.it.tx = (o.l + o.s * .5 - tot / 2) * kf; o.it.ts = o.s * kf; o.it.d = o.d; });
+  }
+  const lens = { x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 };   // mouse hover shows the rendered light through a soft round window (touch would fight the scroll)
+
+  function set(q) {
+    const ks = Object.keys(q);
+    order = order.filter(k => ks.includes(k)).concat(ks.filter(k => !order.includes(k)));
+    for (const [k, it] of items) if (!q[k] && !it.out) it.out = true;
+    order.forEach((k, i) => {
+      let it = items.get(k); const sl = slot(i);
+      if (!it || it.out) {
+        const side = i === 0 ? -1 : Math.sign(sl.x);
+        it = { k, x: side * (W / 2 / (iw || 1) + 1.2), y: -.35, r: 0, s: sl.s, vx: 0, vy: 0, vr: 0, vs: 0, n: q[k], o: 1 };
+        if (rm || !W) Object.assign(it, { x: sl.x, y: 0 });
+        items.set(k, it);
+      } else if (q[k] > it.n && !rm) { it.vy -= 2.2; it.vs += .9; }
+      it.n = q[k]; it.tx = sl.x; it.ts = sl.s; it.d = sl.d;
+      it.cp = it.cp || []; const want = Math.min(q[k], MAXN) - 1, live = it.cp.filter(c => !c.out);
+      for (let j = live.length; j < want; j++) it.cp.push({ o: 0, v: 0, r: 0, vr: 0, a: rm ? 1 : 0 });   // slides out from behind the first
+      live.slice(want).forEach(c => c.out = true);
+    });
+    layout();
+    $('#artCap').textContent = order.map(k => `${COLORS[k][0]} ×${q[k]}`).join(' · ');
+    $('#artEmpty').hidden = order.length > 0;
+    clearInterval(mxT); if (q.multi && !rm) mxT = setInterval(() => { mi = (mi + 1) % 4; need = true; kick(); }, 2400);   // multi: one colour at a time
+    need = true; kick();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect(); if (!r.width) return false;
+    const w = Math.round(r.width * devicePixelRatio), h = Math.round(r.height * devicePixelRatio); if (w === W && h === H) return true;
+    W = cv.width = scn.width = w; H = cv.height = scn.height = h;
+    ih = Math.min(H * (wide.matches ? .7 : .84), W * .17 * 1400 / 327); iw = ih * 327 / 1400; base = H * (wide.matches ? .86 : .96);   // five side by side must still fit the width
+    lc.width = W; lc.height = H; layout();
+    for (const it of items.values()) if (rm) Object.assign(it, { x: it.tx, s: it.ts });
+    need = true; return true;
+  }
+  // scene: a softly lit floor, a shadow under each light, the lights back to front
+  function scene() {
+    sg.fillStyle = '#050506'; sg.fillRect(0, 0, W, H);
+    const fl = sg.createRadialGradient(W / 2, base, 0, W / 2, base, W * .55); fl.addColorStop(0, '#55565b'); fl.addColorStop(.6, 'rgba(70,71,76,.5)'); fl.addColorStop(1, 'rgba(70,71,76,0)');
+    sg.save(); sg.translate(0, base); sg.scale(1, .16); sg.translate(0, -base); sg.fillStyle = fl; sg.fillRect(0, base - W * .55, W, W * 1.1); sg.restore();
+    const one = (im, cx, s, y, rot, a) => {
+      const lift = Math.max(0, -y), by = base - (1 - s / KF) * ih * .3;   // further back stands a little higher on the floor
+      sg.globalAlpha = a;
+      const sh = sg.createRadialGradient(0, 0, 0, 0, 0, iw * s * 1.1); sh.addColorStop(0, `rgba(0,0,0,${.6 / (1 + lift * 4)})`); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      sg.save(); sg.translate(cx, by); sg.scale(1, .3); sg.fillStyle = sh; sg.fillRect(-iw * 2, -iw * 2, iw * 4, iw * 4); sg.restore();
+      sg.save(); sg.translate(cx, by + y * ih); sg.rotate(rot * Math.PI / 180); sg.scale(s, s); sg.drawImage(im, -iw / 2, -ih, iw, ih); sg.restore();
+    };
+    [...items.values()].sort((a, b) => b.d - a.d).forEach(it => {
+      const im = imgs[it.k === 'multi' ? CYC[mi] : it.k]; if (!im.naturalWidth) return;
+      const dk = it.d ? it.d > 1 ? .72 : .86 : 1;   // further back reads a little darker (not so dark it loses its colour)
+      for (let j = it.cp.length - 1; j >= 0; j--) { const c = it.cp[j]; one(im, W / 2 + (it.x + c.o * it.s) * iw, it.s * cpS(j), it.y * .5, c.r, it.o * c.a * dk * (.74 - j * .12)); }
+      one(im, W / 2 + it.x * iw, it.s, it.y, it.r, it.o * dk);
+    });
+    sg.globalAlpha = 1;
+  }
+  // the dot matrix (same grid, sizes and colour rule as before)
+  function dots() {
+    const step = Math.round((wide.matches ? 9 : 7) * devicePixelRatio), cols = Math.ceil(W / step), rows = Math.ceil(H / step);
+    o.width = cols; o.height = rows; og.drawImage(scn, 0, 0, cols, rows);
+    const d = og.getImageData(0, 0, cols, rows).data;
+    g.fillStyle = '#050506'; g.fillRect(0, 0, W, H);
+    const R = lens.r, R0 = R * .58, ss = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = (y * cols + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2], l = (r * .3 + gg * .59 + b * .11) / 255;
+      const f = R > 1 ? ss((Math.hypot(x * step + step / 2 - lens.x, y * step + step / 2 - lens.y) - R0) / (R - R0)) : 1; if (f < .03) continue;
+      if (l < .12) { g.fillStyle = `rgba(237,235,230,${.07 * f})`; g.fillRect(x * step + step / 2 - .6, y * step + step / 2 - .6, 1.2, 1.2); continue; }   // faint grid keeps the panel alive
+      const mx = Math.max(r, gg, b), sat = mx - Math.min(r, gg, b);   // relative saturation, so pale glass (green, yellow) keeps its colour too
+      g.fillStyle = sat > 34 && sat / mx > .2 && l > .22 ? ledOf(r, gg, b) : `rgba(237,235,230,${.2 + l * .7})`;
+      g.beginPath(); g.arc(x * step + step / 2, y * step + step / 2, step * .46 * Math.min(1, .25 + l * 1.2) * f, 0, 7); g.fill();
+    }
+    if (R > 1) {
+      lg.globalCompositeOperation = 'copy'; lg.drawImage(scn, 0, 0); lg.globalCompositeOperation = 'destination-in';
+      const m = lg.createRadialGradient(lens.x, lens.y, 0, lens.x, lens.y, R); m.addColorStop(0, '#000'); m.addColorStop(.58, '#000'); m.addColorStop(.86, 'rgba(0,0,0,.4)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+      lg.fillStyle = m; lg.fillRect(0, 0, W, H); g.drawImage(lc, 0, 0);
+      g.strokeStyle = 'rgba(237,235,230,.1)'; g.lineWidth = devicePixelRatio; g.beginPath(); g.arc(lens.x, lens.y, R * .97, 0, 7); g.stroke();
+    }
+  }
+  const pt = e => { const b = cv.getBoundingClientRect(); lens.tx = (e.clientX - b.left) * devicePixelRatio; lens.ty = (e.clientY - b.top) * devicePixelRatio; };
+  const open = e => { pt(e); if (lens.r < 1) { lens.x = lens.tx; lens.y = lens.ty; } lens.tr = Math.min(W, H) * (wide.matches ? .3 : .42); $('#artHint').classList.add('used'); kick(); };
+  cv.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(e); });
+  cv.addEventListener('pointermove', e => { if (lens.tr) { pt(e); kick(); } });
+  cv.addEventListener('pointerleave', () => { lens.tr = 0; kick(); });
+  wide.addEventListener('change', () => { place(); W = 0; kick(); });
+  addEventListener('resize', () => { need = true; kick(); });
+
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0; if (!box.getClientRects().length || !resize()) { last = 0; return; }   // hidden (phone, steps 2-7)
+    const dt = Math.min(.033, (now - (last || now)) / 1000 || .016); last = now;
+    let busy = false;
+    for (const [k, it] of items) {
+      if (rm) Object.assign(it, { x: it.tx, y: 0, r: 0, s: it.ts, vx: 0, vy: 0, vr: 0, vs: 0 });
+      else {
+        const ax = 170 * (it.tx - it.x) - 21 * it.vx; it.vx += ax * dt; it.x += it.vx * dt;
+        it.vy += (300 * -it.y - 22 * it.vy) * dt; it.y += it.vy * dt;
+        it.vs += (220 * (it.ts - it.s) - 20 * it.vs) * dt; it.s += it.vs * dt;
+        it.vr += (-220 * it.r - 9 * it.vr - ax * 5.5) * dt; it.r += it.vr * dt;   // leans against the push, then wobbles upright
+        busy = busy || Math.abs(it.vx) + Math.abs(it.vr) / 30 + Math.abs(it.vy) + Math.abs(it.vs) > .02 || Math.abs(it.tx - it.x) > .005;
+      }
+      for (let j = it.cp.length - 1; j >= 0; j--) {
+        const c = it.cp[j], T = c.out ? 0 : (j + 1) * CP;
+        if (rm) { c.o = T; c.a = c.out ? 0 : 1; c.r = 0; }
+        else {
+          const a = 170 * (T - c.o) - 19 * c.v; c.v += a * dt; c.o += c.v * dt;
+          c.vr += (-220 * c.r - 9 * c.vr - a * 3.2) * dt; c.r += c.vr * dt;   // leans as it slides out, then settles
+          c.a += ((c.out ? 0 : 1) - c.a) * Math.min(1, dt * 7);
+          busy = busy || Math.abs(c.v) + Math.abs(c.vr) / 30 > .02 || Math.abs(T - c.o) > .005 || Math.abs((c.out ? 0 : 1) - c.a) > .01;
+        }
+        if (c.out && c.a < .02) { it.cp.splice(j, 1); need = true; }
+      }
+      if (it.out) { it.o -= dt * 5; if (it.o <= 0 || rm) { items.delete(k); need = true; continue; } busy = true; }
+    }
+    if (rm) Object.assign(lens, { x: lens.tx, y: lens.ty, r: lens.tr });
+    else {
+      const k = Math.min(1, dt * 14); lens.x += (lens.tx - lens.x) * k; lens.y += (lens.ty - lens.y) * k; lens.r += (lens.tr - lens.r) * Math.min(1, dt * 8);
+      if (lens.tr < 1 && lens.r < 1) lens.r = 0;
+      busy = busy || Math.abs(lens.tr - lens.r) > .5 || (lens.r > 0 && Math.hypot(lens.tx - lens.x, lens.ty - lens.y) > .5);
+    }
+    if (busy || need) { need = false; scene(); dots(); }
+    if (busy) kick(); else last = 0;
+  }
+  return { set, resize: () => { need = true; kick(); } };
+})();
+
+update();
+const start = +(location.hash.slice(1)) || S.step || 1;
+history.replaceState({ s: 1 }, '', location.pathname + location.search + '#1');
+if (start > 1) history.pushState({ s: start }, '', location.pathname + location.search + '#' + start);
+show(start);
+})();
+</script>
+</body>
+</html>
