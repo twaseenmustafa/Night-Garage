@@ -338,4 +338,6 @@ Cache numbers: `site.css?v=38` (index, checkout, order), `site.js?v=23`.
   - Flow: blue1 + red2 → checkout shows ৳799, save ৳98 → order.html, with no name, phone or address on the page or in its URL. Old links work.
   - Page length at 1440×900 is 11.3 screens, up from 10.5, because of the split.
 - css v39, js v24, receipt.js v11.
-- **Not checked yet:** reduced-motion pass of the phone FAQ; a real touch device; re-running the bar-overlap audit after the change that hides the bar over the questions.
+- **Re-checked after hiding the bar over the questions:** audit clean at all 4 sizes (nothing off-screen, nothing under the order bar, no console errors). Reduced-motion phone FAQ: one answer open at a time, the tapped question stays put, no errors.
+- **Repo:** pushed to github.com/twaseenmustafa/Night-Garage (README with screenshots in docs/; FORGE-STUDY.md and renders no page uses are left out by .gitignore, not deleted).
+- **Not checked:** a real touch device.
